@@ -5,7 +5,7 @@ using Pey.Shared.Results;
 
 namespace Pey.Shared.Behaviors;
 
-// Zincirin en dışındaki adım: her isteğin adını, süresini ve (varsa) hata kodunu loglar.
+// Outermost step in the pipeline: logs each request's name, duration and error code (if any).
 internal sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull

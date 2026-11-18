@@ -1,7 +1,7 @@
 namespace Pey.Shared.Results;
 
-// Pipeline behavior'larının (bkz. ValidationBehavior) TResponse'un somut tipini bilmeden
-// hata sonucu üretebilmesini sağlar. C# 11 "static abstract" arayüz üyesi.
+// Lets pipeline behaviors (see ValidationBehavior) create a failure result without knowing
+// the concrete TResponse type. Uses a C# 11 "static abstract" interface member.
 public interface IFailureFactory<TSelf> where TSelf : IFailureFactory<TSelf>
 {
     static abstract TSelf Failure(Error error);
@@ -30,7 +30,7 @@ public class Result : IFailureFactory<Result>
     public static Result<TValue> Success<TValue>(TValue value) => new(value, true, Error.None);
     public static Result<TValue> Failure<TValue>(Error error) => new(default, false, error);
 
-    // Handler içinde "return AuctionErrors.NotFound;" yazabilmek için.
+    // Allows writing "return AuctionErrors.NotFound;" inside a handler.
     public static implicit operator Result(Error error) => Failure(error);
 }
 
@@ -50,7 +50,7 @@ public class Result<TValue> : Result, IFailureFactory<Result<TValue>>
 
     public static new Result<TValue> Failure(Error error) => new(default, false, error);
 
-    // "return auction;" ve "return AuctionErrors.NotFound;" ikisi de Result<T>'ye dönüşür.
+    // Both "return auction;" and "return AuctionErrors.NotFound;" convert to Result<T>.
     public static implicit operator Result<TValue>(TValue value) => new(value, true, Error.None);
     public static implicit operator Result<TValue>(Error error) => Failure(error);
 }

@@ -13,7 +13,7 @@ builder.AddServiceDefaults();
 builder.Services.AddOpenApi();
 builder.Services.AddShared();
 
-builder.Services
+builder
     .AddIdentityModule()
     .AddAuctionsModule()
     .AddBiddingModule()
@@ -22,7 +22,7 @@ builder.Services
 
 var app = builder.Build();
 
-// Pipeline'ın en başında olmalı ki sonraki her adımdaki exception'ları yakalasın.
+// Must be first in the pipeline so it catches exceptions from every later step.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -31,6 +31,9 @@ app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // In production, migrations should be applied deliberately, not on every startup.
+    await app.ApplyAuctionsMigrationsAsync();
 }
 
 app.UseHttpsRedirection();

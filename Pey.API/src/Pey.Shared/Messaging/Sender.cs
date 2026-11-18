@@ -5,9 +5,9 @@ namespace Pey.Shared.Messaging;
 
 internal sealed class Sender(IServiceProvider serviceProvider) : ISender
 {
-    // Send<TResponse> sadece TResponse'u bilir, isteğin somut tipini (CreateAuctionCommand) bilmez.
-    // Somut tipe göre kapalı generic bir wrapper'ı reflection ile bir kez oluşturup saklıyoruz;
-    // sonraki çağrılar reflection'sız çalışır.
+    // Send<TResponse> only knows TResponse, not the concrete request type (e.g. CreateAuctionCommand).
+    // We build a closed generic wrapper for each concrete type once via reflection and cache it;
+    // later calls run without reflection.
     private static readonly ConcurrentDictionary<Type, object> Wrappers = new();
 
     public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
@@ -36,8 +36,8 @@ internal sealed class RequestHandlerWrapper<TRequest, TResponse> : RequestHandle
         var typedRequest = (TRequest)request;
         var handler = serviceProvider.GetRequiredService<IRequestHandler<TRequest, TResponse>>();
 
-        // Zinciri içten dışa kuruyoruz: en içte handler, onun etrafında son kayıtlı behavior...
-        // Sonuçta ilk kayıtlı behavior en dışta kalır ve ilk o çalışır.
+        // Build the chain inside-out: the handler is innermost, wrapped by the last registered behavior...
+        // so the first registered behavior ends up outermost and runs first.
         RequestHandlerDelegate<TResponse> next = () => handler.Handle(typedRequest, cancellationToken);
 
         foreach (var behavior in serviceProvider.GetServices<IPipelineBehavior<TRequest, TResponse>>().Reverse())

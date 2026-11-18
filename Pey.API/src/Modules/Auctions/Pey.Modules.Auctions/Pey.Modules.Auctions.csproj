@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Pey.Modules.Auctions.Contracts\Pey.Modules.Auctions.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.4" />
+  </ItemGroup>
+
 </Project>

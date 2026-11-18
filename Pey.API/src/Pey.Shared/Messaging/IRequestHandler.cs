@@ -8,7 +8,7 @@ public interface IRequestHandler<in TRequest, TResponse>
     Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken);
 }
 
-// Feature'larda bu kısa adlar kullanılır; hepsi sonuçta IRequestHandler'dır.
+// Features use these shorter names; they are all IRequestHandler underneath.
 public interface ICommandHandler<in TCommand> : IRequestHandler<TCommand, Result>
     where TCommand : ICommand;
 

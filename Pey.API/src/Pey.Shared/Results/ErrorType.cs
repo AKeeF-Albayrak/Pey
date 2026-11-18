@@ -1,6 +1,6 @@
 namespace Pey.Shared.Results;
 
-// Hatanın türü; HTTP durum koduna çevrilirken kullanılır (bkz. ResultExtensions.ToProblem).
+// The kind of error; used when mapping to an HTTP status code (see ResultExtensions.ToProblem).
 public enum ErrorType
 {
     Failure,

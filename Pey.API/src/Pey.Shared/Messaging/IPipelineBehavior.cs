@@ -1,9 +1,9 @@
 namespace Pey.Shared.Messaging;
 
-// Zincirdeki bir sonraki adımı (başka bir behavior ya da en sonda handler'ın kendisi) çağırır.
+// Invokes the next step in the chain (another behavior, or finally the handler itself).
 public delegate Task<TResponse> RequestHandlerDelegate<TResponse>();
 
-// Handler'ın etrafına sarılan ara adım: loglama, doğrulama, transaction vb.
+// A step wrapped around the handler: logging, validation, transactions, etc.
 public interface IPipelineBehavior<in TRequest, TResponse>
     where TRequest : notnull
 {

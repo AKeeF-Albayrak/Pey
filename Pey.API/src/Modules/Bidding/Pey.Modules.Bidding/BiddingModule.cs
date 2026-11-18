@@ -1,14 +1,14 @@
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Pey.Shared;
 
 namespace Pey.Modules.Bidding;
 
 public static class BiddingModule
 {
-    public static IServiceCollection AddBiddingModule(this IServiceCollection services)
+    public static IHostApplicationBuilder AddBiddingModule(this IHostApplicationBuilder builder)
     {
-        services.AddModule(typeof(BiddingModule).Assembly);
+        builder.Services.AddModule(typeof(BiddingModule).Assembly);
 
-        return services;
+        return builder;
     }
 }

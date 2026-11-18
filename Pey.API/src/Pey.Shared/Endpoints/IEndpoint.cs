@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace Pey.Shared.Endpoints;
 
-// Her feature'ın endpoint sınıfı bunu uygular; açılışta otomatik bulunup /api grubuna eklenir.
+// Implemented by each feature's endpoint class; discovered at startup and mapped under /api.
 public interface IEndpoint
 {
     void MapEndpoint(IEndpointRouteBuilder app);

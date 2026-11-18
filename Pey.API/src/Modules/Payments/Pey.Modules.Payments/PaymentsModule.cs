@@ -1,14 +1,14 @@
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Pey.Shared;
 
 namespace Pey.Modules.Payments;
 
 public static class PaymentsModule
 {
-    public static IServiceCollection AddPaymentsModule(this IServiceCollection services)
+    public static IHostApplicationBuilder AddPaymentsModule(this IHostApplicationBuilder builder)
     {
-        services.AddModule(typeof(PaymentsModule).Assembly);
+        builder.Services.AddModule(typeof(PaymentsModule).Assembly);
 
-        return services;
+        return builder;
     }
 }

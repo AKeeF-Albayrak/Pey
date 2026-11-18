@@ -2,12 +2,12 @@ using Pey.Shared.Results;
 
 namespace Pey.Shared.Messaging;
 
-// Tüm mesajların ortak atası; TResponse, Send'in dönüş tipini derleme zamanında bilmesini sağlar.
+// Common base for all messages; TResponse lets Send know its return type at compile time.
 public interface IRequest<TResponse>;
 
-// Command: sistemde bir şeyi değiştirir (CreateAuction, PlaceBid).
+// Command: changes something in the system (CreateAuction, PlaceBid).
 public interface ICommand : IRequest<Result>;
 public interface ICommand<TResponse> : IRequest<Result<TResponse>>;
 
-// Query: sadece okur, hiçbir şeyi değiştirmez (GetAuctionById).
+// Query: only reads, never changes anything (GetAuctionById).
 public interface IQuery<TResponse> : IRequest<Result<TResponse>>;

@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Smart App Control imzasız .exe'leri engelliyor; uygulamalar imzalı dotnet.exe üzerinden çalışsın. -->
+    <!-- Smart App Control blocks unsigned .exe files; run apps through the signed dotnet.exe instead. -->
     <UseAppHost>false</UseAppHost>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>

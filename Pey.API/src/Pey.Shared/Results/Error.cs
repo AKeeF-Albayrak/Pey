@@ -1,7 +1,7 @@
 namespace Pey.Shared.Results;
 
-// Beklenen bir iş kuralı hatası. Code makine tarafından okunur ("Bid.TooLow"),
-// Description kullanıcıya gösterilir.
+// An expected business rule failure. Code is machine-readable ("Bid.TooLow"),
+// Description is shown to the user.
 public record Error(string Code, string Description, ErrorType Type)
 {
     public static readonly Error None = new(string.Empty, string.Empty, ErrorType.Failure);

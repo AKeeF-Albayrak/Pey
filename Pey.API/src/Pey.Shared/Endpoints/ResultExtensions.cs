@@ -5,8 +5,8 @@ namespace Pey.Shared.Endpoints;
 
 public static class ResultExtensions
 {
-    // Başarısız bir Result'u ErrorType'a göre doğru durum koduyla ProblemDetails yanıtına çevirir.
-    // Kullanım: return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
+    // Converts a failed Result into a ProblemDetails response with the status code for its ErrorType.
+    // Usage: return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
     public static IResult ToProblem(this Result result)
     {
         if (result.IsSuccess)

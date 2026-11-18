@@ -1,14 +1,14 @@
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Pey.Shared;
 
 namespace Pey.Modules.Identity;
 
 public static class IdentityModule
 {
-    public static IServiceCollection AddIdentityModule(this IServiceCollection services)
+    public static IHostApplicationBuilder AddIdentityModule(this IHostApplicationBuilder builder)
     {
-        services.AddModule(typeof(IdentityModule).Assembly);
+        builder.Services.AddModule(typeof(IdentityModule).Assembly);
 
-        return services;
+        return builder;
     }
 }

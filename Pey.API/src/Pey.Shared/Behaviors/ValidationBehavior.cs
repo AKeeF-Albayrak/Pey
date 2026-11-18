@@ -4,8 +4,8 @@ using Pey.Shared.Results;
 
 namespace Pey.Shared.Behaviors;
 
-// İsteğe ait tüm FluentValidation validator'larını çalıştırır; hata varsa handler hiç çağrılmaz.
-// TResponse kısıtı sayesinde sadece Result dönen isteklere uygulanır.
+// Runs all FluentValidation validators for the request; if any fail, the handler is never called.
+// The TResponse constraint limits it to requests that return a Result.
 internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull

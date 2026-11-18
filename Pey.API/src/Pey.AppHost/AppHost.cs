@@ -1,6 +1,6 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Tüm modüller tek veritabanını kullanır; her modül kendi şemasına sahiptir (identity, auctions, ...).
+// All modules share one database; each module owns its own schema (identity, auctions, ...).
 var postgres = builder.AddPostgres("postgres")
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
@@ -16,7 +16,7 @@ var rabbitmq = builder.AddRabbitMQ("rabbitmq")
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 
-// MinIO resmi imajları Docker Hub'dan kaldırıldı; birebir uyumlu topluluk fork'u kullanılıyor.
+// Official MinIO images were removed from Docker Hub; using a drop-in community fork.
 var minio = builder.AddMinioContainer("minio")
     .WithImage("pgsty/minio")
     .WithImageTag("RELEASE.2026-08-04T00-00-00Z")

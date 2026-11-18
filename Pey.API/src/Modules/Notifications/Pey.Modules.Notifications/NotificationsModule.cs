@@ -1,14 +1,14 @@
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Pey.Shared;
 
 namespace Pey.Modules.Notifications;
 
 public static class NotificationsModule
 {
-    public static IServiceCollection AddNotificationsModule(this IServiceCollection services)
+    public static IHostApplicationBuilder AddNotificationsModule(this IHostApplicationBuilder builder)
     {
-        services.AddModule(typeof(NotificationsModule).Assembly);
+        builder.Services.AddModule(typeof(NotificationsModule).Assembly);
 
-        return services;
+        return builder;
     }
 }

@@ -12,12 +12,12 @@ namespace Pey.Shared;
 
 public static class DependencyInjection
 {
-    // Tüm modüllerin ortak kullandığı altyapı; Program.cs'te bir kez çağrılır.
+    // Infrastructure shared by all modules; called once from Program.cs.
     public static IServiceCollection AddShared(this IServiceCollection services)
     {
         services.AddScoped<ISender, Sender>();
 
-        // Kayıt sırası = çalışma sırası: Logging en dışta, Validation onun içinde.
+        // Registration order = execution order: Logging is outermost, Validation runs inside it.
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
@@ -30,14 +30,14 @@ public static class DependencyInjection
         });
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
-        // DateTime.UtcNow yerine TimeProvider: testlerde zamanı sabitleyebilmek için.
+        // TimeProvider instead of DateTime.UtcNow so tests can control the clock.
         services.AddSingleton(TimeProvider.System);
 
         return services;
     }
 
-    // Bir modülün assembly'sindeki handler, validator ve endpoint'leri kaydeder.
-    // Her modülün AddXModule metodu bunu çağırır.
+    // Registers the handlers, validators and endpoints in a module's assembly.
+    // Each module's AddXModule method calls this.
     public static IServiceCollection AddModule(this IServiceCollection services, Assembly assembly)
     {
         services.AddRequestHandlers(assembly);

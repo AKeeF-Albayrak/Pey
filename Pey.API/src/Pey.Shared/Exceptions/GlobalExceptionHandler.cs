@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Pey.Shared.Exceptions;
 
-// Beklenmeyen tüm exception'ları yakalar, loglar ve 500 ProblemDetails döner.
-// Exception mesajı istemciye gönderilmez; ayrıntı için traceId ile Aspire Dashboard'a bakılır.
+// Catches all unexpected exceptions, logs them and returns a 500 ProblemDetails.
+// The exception message is never sent to the client; use the traceId to find details in the Aspire Dashboard.
 internal sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
