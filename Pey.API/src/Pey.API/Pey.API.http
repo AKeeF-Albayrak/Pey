@@ -1,6 +1,52 @@
+# Run the AppHost first. If requests fail to connect, check the api address in the Aspire Dashboard.
 @Pey.API_HostAddress = http://localhost:5136
 
-GET {{Pey.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register: 200 the first time, 409 when sent again
+POST {{Pey.API_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "deneme@pey.dev",
+  "password": "Sifre1234",
+  "fullName": "Deneme Kullanıcı"
+}
+
+### Register with a weak password: 400 with the password rules
+POST {{Pey.API_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "zayif@pey.dev",
+  "password": "123",
+  "fullName": "Zayıf Şifre"
+}
+
+### Login: 200 with accessToken and refreshToken
+# @name login
+POST {{Pey.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "deneme@pey.dev",
+  "password": "Sifre1234"
+}
+
+### Login with a wrong password: 401 (5 in a row locks the account for 5 minutes)
+POST {{Pey.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "deneme@pey.dev",
+  "password": "YanlisSifre1"
+}
+
+### Login with an unknown email: the same 401 as a wrong password
+POST {{Pey.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "olmayan@pey.dev",
+  "password": "Sifre1234"
+}
 
 ###

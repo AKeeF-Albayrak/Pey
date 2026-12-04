@@ -10,20 +10,17 @@ internal sealed class UsersDbContext(DbContextOptions<UsersDbContext> options)
 {
     public const string Schema = "identity";
 
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Defines all ASP.NET Identity tables (AspNetUsers, AspNetRoles, ...). Must run first,
-        // so the settings below can adjust what it defined.
+        // so the configurations below can adjust what it defined.
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.HasDefaultSchema(Schema);
 
-        modelBuilder.Entity<User>(user =>
-        {
-            // The Id is generated in the User ctor, so EF must not try to generate it.
-            user.Property(u => u.Id).ValueGeneratedNever();
-
-            user.Property(u => u.FullName).HasMaxLength(100).IsRequired();
-        });
+        // Applies every IEntityTypeConfiguration class under Infrastructure/Configurations.
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(UsersDbContext).Assembly);
     }
 }
