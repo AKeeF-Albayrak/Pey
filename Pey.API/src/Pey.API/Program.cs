@@ -33,6 +33,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
     // In production, migrations should be applied deliberately, not on every startup.
+    await app.ApplyIdentityMigrationsAsync();
     await app.ApplyAuctionsMigrationsAsync();
 }
 
