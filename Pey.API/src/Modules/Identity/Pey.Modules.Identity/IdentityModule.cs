@@ -13,6 +13,7 @@ using Pey.Modules.Identity.Domain;
 using Pey.Modules.Identity.Infrastructure;
 using Pey.Modules.Identity.Infrastructure.Authentication;
 using Pey.Shared;
+using Pey.Shared.Authentication;
 
 namespace Pey.Modules.Identity;
 
@@ -87,7 +88,12 @@ public static class IdentityModule
                 };
             });
 
-        builder.Services.AddAuthorization();
+        // The only place that maps policies to roles. Endpoints use
+        // .RequireAuthorization(Policies.CanSell) and don't know which roles are behind it.
+        builder.Services.AddAuthorizationBuilder()
+            .AddPolicy(Policies.CanBid, policy => policy.RequireRole(Roles.Buyer))
+            .AddPolicy(Policies.CanSell, policy => policy.RequireRole(Roles.Seller))
+            .AddPolicy(Policies.AdminOnly, policy => policy.RequireRole(Roles.Admin));
 
         builder.Services.AddModule(typeof(IdentityModule).Assembly);
 

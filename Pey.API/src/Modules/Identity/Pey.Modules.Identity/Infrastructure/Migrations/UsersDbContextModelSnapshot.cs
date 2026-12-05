@@ -48,6 +48,29 @@ namespace Pey.Modules.Identity.Infrastructure.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", "identity");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("f92023ef-d6af-4c70-b8b9-6b8032cec39d"),
+                            ConcurrencyStamp = "f92023ef-d6af-4c70-b8b9-6b8032cec39d",
+                            Name = "Buyer",
+                            NormalizedName = "BUYER"
+                        },
+                        new
+                        {
+                            Id = new Guid("deb58f50-e3af-4caa-9b0e-56fefeea6f19"),
+                            ConcurrencyStamp = "deb58f50-e3af-4caa-9b0e-56fefeea6f19",
+                            Name = "Seller",
+                            NormalizedName = "SELLER"
+                        },
+                        new
+                        {
+                            Id = new Guid("53272723-c29e-4eee-969d-3f865241d3e7"),
+                            ConcurrencyStamp = "53272723-c29e-4eee-969d-3f865241d3e7",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
