@@ -1,5 +1,7 @@
 # Run the AppHost first. If requests fail to connect, check the api address in the Aspire Dashboard.
-@Pey.API_HostAddress = http://localhost:5136
+# Use the https address: http is redirected to https, and clients drop the Authorization
+# header when following a redirect, so authenticated requests would fail with 401.
+@Pey.API_HostAddress = https://localhost:7185
 
 ### Register: 200 the first time, 409 when sent again
 POST {{Pey.API_HostAddress}}/api/auth/register
@@ -47,6 +49,31 @@ Content-Type: application/json
 {
   "email": "olmayan@pey.dev",
   "password": "Sifre1234"
+}
+
+### Me: 200 with your profile. Uses the token from the "login" request above, so send that first.
+GET {{Pey.API_HostAddress}}/api/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Me without a token: 401
+GET {{Pey.API_HostAddress}}/api/me
+
+### Refresh: 200 with a new pair. Uses the refresh token from the "login" request.
+# @name refresh
+POST {{Pey.API_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.$.refreshToken}}"
+}
+
+### Refresh again with the SAME (now rotated) token: 401, and the token from the
+### "refresh" request above is revoked too (reuse detection). Log in again afterwards.
+POST {{Pey.API_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.$.refreshToken}}"
 }
 
 ###

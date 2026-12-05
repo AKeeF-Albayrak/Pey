@@ -12,6 +12,14 @@ internal static class UserErrors
     public static readonly Error InvalidCredentials =
         Error.Unauthorized("User.InvalidCredentials", "E-posta veya şifre hatalı.");
 
+    public static readonly Error NotFound =
+        Error.NotFound("User.NotFound", "Kullanıcı bulunamadı.");
+
     public static readonly Error LockedOut =
         Error.Unauthorized("User.LockedOut", "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.");
+
+    // One message for unknown, expired, revoked and reused tokens: the client's answer
+    // is the same in every case (log in again), and an attacker learns nothing.
+    public static readonly Error InvalidRefreshToken =
+        Error.Unauthorized("User.InvalidRefreshToken", "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.");
 }

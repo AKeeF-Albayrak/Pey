@@ -1,9 +1,14 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Pey.Modules.Identity.Domain;
 using Pey.Modules.Identity.Infrastructure;
 using Pey.Modules.Identity.Infrastructure.Authentication;
@@ -48,6 +53,41 @@ public static class IdentityModule
             .ValidateOnStart();
 
         builder.Services.AddSingleton<TokenProvider>();
+
+        // Validates the "Authorization: Bearer <token>" header on every request.
+        builder.Services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer();
+
+        // Configured through options so it can read the validated JwtOptions from DI.
+        builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtOptions>>((bearer, jwtOptions) =>
+            {
+                var jwt = jwtOptions.Value;
+
+                // Keep claim names as they are in the token ("sub", "role") instead of
+                // mapping them to long Microsoft URIs.
+                bearer.MapInboundClaims = false;
+
+                bearer.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwt.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+                    ValidateLifetime = true,
+
+                    // Default is 5 minutes, which would stretch a 15-minute token to 20.
+                    ClockSkew = TimeSpan.FromSeconds(30),
+
+                    NameClaimType = JwtRegisteredClaimNames.Sub,
+                    RoleClaimType = TokenProvider.RoleClaimType
+                };
+            });
+
+        builder.Services.AddAuthorization();
 
         builder.Services.AddModule(typeof(IdentityModule).Assembly);
 

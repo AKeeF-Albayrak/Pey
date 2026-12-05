@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Pey.Shared.Authentication;
 using Pey.Shared.Behaviors;
 using Pey.Shared.Endpoints;
 using Pey.Shared.Exceptions;
@@ -32,6 +33,9 @@ public static class DependencyInjection
 
         // TimeProvider instead of DateTime.UtcNow so tests can control the clock.
         services.AddSingleton(TimeProvider.System);
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<IUserContext, UserContext>();
 
         return services;
     }
