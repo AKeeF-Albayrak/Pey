@@ -23,14 +23,26 @@ var minio = builder.AddMinioContainer("minio")
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 
+// Fake SMTP server for development: catches every email and shows it in a web UI
+// (the "http" link in the dashboard), so nothing reaches a real inbox.
+var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.1")
+    .WithHttpEndpoint(targetPort: 8025, name: "http")
+    .WithEndpoint(targetPort: 1025, name: "smtp", scheme: "tcp");
+
+var smtp = mailpit.GetEndpoint("smtp");
+
 builder.AddProject<Projects.Pey_API>("api")
     .WithReference(db)
     .WithReference(redis)
     .WithReference(rabbitmq)
     .WithReference(minio)
+    // Host and port are only known once the container runs, so Aspire fills them in at startup.
+    .WithEnvironment("Email__SmtpHost", smtp.Property(EndpointProperty.Host))
+    .WithEnvironment("Email__SmtpPort", smtp.Property(EndpointProperty.Port))
     .WaitFor(db)
     .WaitFor(redis)
     .WaitFor(rabbitmq)
-    .WaitFor(minio);
+    .WaitFor(minio)
+    .WaitFor(mailpit);
 
 builder.Build().Run();

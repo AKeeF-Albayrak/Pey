@@ -18,4 +18,11 @@ internal sealed class User : IdentityUser<Guid>
 
     public string FullName { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
+
+    // The setter stays private: profile changes go through methods, so rules added later
+    // (e.g. trimming, a change history) live in one place.
+    public void UpdateProfile(string fullName)
+    {
+        FullName = fullName.Trim();
+    }
 }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Pey.Shared.Authentication;
 using Pey.Shared.Behaviors;
+using Pey.Shared.Email;
 using Pey.Shared.Endpoints;
 using Pey.Shared.Exceptions;
 using Pey.Shared.Messaging;
@@ -36,6 +37,13 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
         services.AddScoped<IUserContext, UserContext>();
+
+        // ValidateOnStart: a missing SMTP setting stops the app at startup, not at the first email.
+        services.AddOptions<EmailOptions>()
+            .BindConfiguration(EmailOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
         return services;
     }

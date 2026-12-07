@@ -13,18 +13,32 @@ internal sealed class GlobalExceptionHandler(
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
+        // The client's fault, not ours (e.g. malformed JSON body): keep its status code (400)
+        // instead of reporting a server error. Logged as a warning, since there's no bug to fix.
+        if (exception is BadHttpRequestException badRequest)
+        {
+            logger.LogWarning(exception, "Bad request");
+
+            return await WriteAsync(httpContext, exception, badRequest.StatusCode, "İstek okunamadı. Gönderilen veriyi kontrol edin.");
+        }
+
         logger.LogError(exception, "Unhandled exception");
 
-        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        return await WriteAsync(httpContext, exception, StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.");
+    }
 
-        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+    private ValueTask<bool> WriteAsync(HttpContext httpContext, Exception exception, int statusCode, string title)
+    {
+        httpContext.Response.StatusCode = statusCode;
+
+        return problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
             ProblemDetails = new ProblemDetails
             {
-                Status = StatusCodes.Status500InternalServerError,
-                Title = "Beklenmeyen bir hata oluştu."
+                Status = statusCode,
+                Title = title
             }
         });
     }

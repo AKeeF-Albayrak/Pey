@@ -13,7 +13,7 @@ internal sealed class GetMeHandler(UsersDbContext dbContext) : IQueryHandler<Get
         // Select only the needed columns; PasswordHash and the rest never leave the database.
         var user = await dbContext.Users
             .Where(u => u.Id == query.UserId)
-            .Select(u => new { u.Id, u.Email, u.FullName, u.CreatedAt })
+            .Select(u => new { u.Id, u.Email, u.EmailConfirmed, u.FullName, u.CreatedAt })
             .FirstOrDefaultAsync(cancellationToken);
 
         // The token is valid for up to 15 minutes, so the user may have been deleted since.
@@ -30,6 +30,6 @@ internal sealed class GetMeHandler(UsersDbContext dbContext) : IQueryHandler<Get
                 select role.Name!)
             .ToListAsync(cancellationToken);
 
-        return new MeResponse(user.Id, user.Email!, user.FullName, roles, user.CreatedAt);
+        return new MeResponse(user.Id, user.Email!, user.EmailConfirmed, user.FullName, roles, user.CreatedAt);
     }
 }

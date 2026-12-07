@@ -12,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 using Pey.Modules.Identity.Domain;
 using Pey.Modules.Identity.Infrastructure;
 using Pey.Modules.Identity.Infrastructure.Authentication;
+using Pey.Modules.Identity.Infrastructure.Email;
 using Pey.Shared;
 using Pey.Shared.Authentication;
 
@@ -44,7 +45,21 @@ public static class IdentityModule
                 options.Lockout.AllowedForNewUsers = true;
             })
             .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<UsersDbContext>();
+            .AddEntityFrameworkStores<UsersDbContext>()
+            // Generates and checks the email confirmation tokens (AddIdentityCore leaves it out).
+            .AddDefaultTokenProviders();
+
+        builder.Services.AddOptions<EmailConfirmationOptions>()
+            .BindConfiguration(EmailConfirmationOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        // How long a confirmation link stays valid (default would be 1 day).
+        builder.Services.AddOptions<DataProtectionTokenProviderOptions>()
+            .Configure<IOptions<EmailConfirmationOptions>>((tokens, confirmation) =>
+                tokens.TokenLifespan = TimeSpan.FromHours(confirmation.Value.TokenLifetimeHours));
+
+        builder.Services.AddScoped<IdentityEmailSender>();
 
         // ValidateOnStart: a missing or too-short SigningKey stops the app at startup,
         // instead of failing on the first login.

@@ -14,8 +14,12 @@ internal sealed class RegisterEndpoint : IEndpoint
             {
                 var result = await sender.Send(command, cancellationToken);
 
+                // 202 with the same body for a new and a taken email: "check your inbox".
                 return result.IsSuccess
-                    ? Results.Ok(new { UserId = result.Value })
+                    ? Results.Accepted(value: new
+                    {
+                        Message = "Kaydınız alındı. Devam etmek için e-posta adresinize gönderdiğimiz bağlantıya tıklayın."
+                    })
                     : result.ToProblem();
             })
             .WithTags("Auth");

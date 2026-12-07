@@ -3,7 +3,8 @@
 # header when following a redirect, so authenticated requests would fail with 401.
 @Pey.API_HostAddress = https://localhost:7185
 
-### Register: 200 the first time, 409 when sent again
+### Register: 202 every time, even when the email is taken (so nobody can probe for accounts).
+### Check Mailpit: the first time you get a confirmation link, later an "account exists" mail.
 POST {{Pey.API_HostAddress}}/api/auth/register
 Content-Type: application/json
 
@@ -74,6 +75,50 @@ Content-Type: application/json
 
 {
   "refreshToken": "{{login.response.body.$.refreshToken}}"
+}
+
+### Resend the confirmation email: always 202, even for unknown emails.
+### Open Mailpit from the Aspire Dashboard ("mailpit" -> http link) to see the mail and click the link.
+POST {{Pey.API_HostAddress}}/api/auth/resend-confirmation
+Content-Type: application/json
+
+{
+  "email": "deneme@pey.dev"
+}
+
+### Become a seller: 403 until the email is confirmed, then 204.
+### Afterwards send "Refresh" to get an access token that contains the Seller role.
+POST {{Pey.API_HostAddress}}/api/me/seller
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Update profile: 204. Send "login" first; check the result with the "Me" request.
+PUT {{Pey.API_HostAddress}}/api/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Yeni İsim"
+}
+
+### Change password with a wrong current password: 400 (counts toward the lockout)
+POST {{Pey.API_HostAddress}}/api/me/password
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "YanlisSifre1",
+  "newPassword": "YeniSifre123"
+}
+
+### Change password: 204, and every refresh token of the user is revoked.
+### Afterwards log in with "YeniSifre123" (or change it back by swapping the two values).
+POST {{Pey.API_HostAddress}}/api/me/password
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Sifre1234",
+  "newPassword": "YeniSifre123"
 }
 
 ### Logout: 204. Send "login" first; after this, refreshing with that token returns 401.
