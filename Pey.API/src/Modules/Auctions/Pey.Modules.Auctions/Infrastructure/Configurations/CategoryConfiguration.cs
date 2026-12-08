@@ -23,5 +23,17 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         // Used in URLs ("/kategori/elektronik"), so no two categories may share a slug.
         builder.HasIndex(c => c.Slug).IsUnique();
+
+        // Part of the migration, so every environment starts with the same categories.
+        // Fixed ids: HasData compares them with the model snapshot on every "migrations add";
+        // a new Guid each time would produce a pointless delete-and-insert migration, and
+        // auctions that point to the old ids would break.
+        builder.HasData(
+            new Category(new Guid("af32b3ea-6673-49d4-b372-12d3d60c5c4d"), "Elektronik", "elektronik"),
+            new Category(new Guid("81c2ac82-a9f2-4447-97f9-e7154ec739cb"), "Moda", "moda"),
+            new Category(new Guid("cce566f6-741e-4e01-bd99-8775a5e7c41e"), "Ev & Yaşam", "ev-yasam"),
+            new Category(new Guid("a3bb9ea4-c83f-4916-b9a7-d7ed3e437607"), "Koleksiyon", "koleksiyon"),
+            new Category(new Guid("df55931e-4c3c-4b06-8659-b5f97911c660"), "Spor & Outdoor", "spor-outdoor"),
+            new Category(new Guid("feb5f62d-beb5-4895-99f9-c5459104c9e0"), "Kitap & Hobi", "kitap-hobi"));
     }
 }

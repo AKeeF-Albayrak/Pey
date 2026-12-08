@@ -121,6 +121,9 @@ Content-Type: application/json
   "newPassword": "YeniSifre123"
 }
 
+### Categories: 200 without a token (public list, sorted by name)
+GET {{Pey.API_HostAddress}}/api/categories
+
 ### Logout: 204. Send "login" first; after this, refreshing with that token returns 401.
 POST {{Pey.API_HostAddress}}/api/auth/logout
 Content-Type: application/json
