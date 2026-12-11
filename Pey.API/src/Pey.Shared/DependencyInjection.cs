@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
@@ -17,6 +18,11 @@ public static class DependencyInjection
     // Infrastructure shared by all modules; called once from Program.cs.
     public static IServiceCollection AddShared(this IServiceCollection services)
     {
+        // FluentValidation ships Turkish translations of its default messages. Rules without
+        // their own WithMessage now answer in Turkish instead of English.
+        // Global and static: set once at startup, before any validator runs.
+        ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("tr");
+
         services.AddScoped<ISender, Sender>();
 
         // Registration order = execution order: Logging is outermost, Validation runs inside it.

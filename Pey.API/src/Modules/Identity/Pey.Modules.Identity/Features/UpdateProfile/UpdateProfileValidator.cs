@@ -7,6 +7,6 @@ internal sealed class UpdateProfileValidator : AbstractValidator<UpdateProfileCo
     public UpdateProfileValidator()
     {
         // Same rule as registration and the column length (UserConfiguration).
-        RuleFor(x => x.FullName).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.FullName).NotEmpty().MaximumLength(100).WithName("Ad soyad");
     }
 }

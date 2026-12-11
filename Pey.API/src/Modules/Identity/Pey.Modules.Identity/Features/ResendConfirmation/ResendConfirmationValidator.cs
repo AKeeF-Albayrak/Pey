@@ -6,6 +6,6 @@ internal sealed class ResendConfirmationValidator : AbstractValidator<ResendConf
 {
     public ResendConfirmationValidator()
     {
-        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256);
+        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256).WithName("E-posta");
     }
 }

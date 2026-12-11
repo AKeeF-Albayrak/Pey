@@ -124,6 +124,24 @@ Content-Type: application/json
 ### Categories: 200 without a token (public list, sorted by name)
 GET {{Pey.API_HostAddress}}/api/categories
 
+### Create auction: 201 + Location header. Needs a Seller token: confirm the email, send
+### "Become a seller", then "Refresh" (the token from "refresh" has the Seller role).
+### Set startsAt to a future time; the category id is "Elektronik" from GET /api/categories.
+POST {{Pey.API_HostAddress}}/api/auctions
+Authorization: Bearer {{refresh.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "categoryId": "af32b3ea-6673-49d4-b372-12d3d60c5c4d",
+  "title": "Eski plak koleksiyonu",
+  "description": "70'lerden 20 adet plak, iyi durumda.",
+  "startingPrice": 100,
+  "minIncrement": 10,
+  "buyNowPrice": 500,
+  "startsAt": "2026-12-20T18:00:00Z",
+  "endsAt": "2026-12-22T18:00:00Z"
+}
+
 ### Logout: 204. Send "login" first; after this, refreshing with that token returns 401.
 POST {{Pey.API_HostAddress}}/api/auth/logout
 Content-Type: application/json
