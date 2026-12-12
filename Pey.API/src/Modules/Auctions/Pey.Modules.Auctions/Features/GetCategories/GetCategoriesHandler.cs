@@ -5,12 +5,9 @@ using Pey.Shared.Results;
 
 namespace Pey.Modules.Auctions.Features.GetCategories;
 
-internal sealed class GetCategoriesHandler(AuctionsDbContext dbContext)
-    : IQueryHandler<GetCategoriesQuery, IReadOnlyList<CategoryResponse>>
+internal sealed class GetCategoriesHandler(AuctionsDbContext dbContext) : IQueryHandler<GetCategoriesQuery, IReadOnlyList<CategoryResponse>>
 {
-    public async Task<Result<IReadOnlyList<CategoryResponse>>> Handle(
-        GetCategoriesQuery query,
-        CancellationToken cancellationToken)
+    public async Task<Result<IReadOnlyList<CategoryResponse>>> Handle(GetCategoriesQuery query, CancellationToken cancellationToken)
     {
         // Select projects straight into the response, so EF reads only these columns and
         // doesn't track the entities (nothing will be saved).

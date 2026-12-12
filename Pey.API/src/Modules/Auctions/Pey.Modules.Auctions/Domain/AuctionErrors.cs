@@ -8,4 +8,6 @@ internal static class AuctionErrors
     // exist), so 400. The code is the field name, so the frontend shows it under the category box.
     public static readonly Error CategoryNotFound =
         Error.Validation("CategoryId", "Seçilen kategori bulunamadı.");
+
+    public static readonly Error AuctionNotFound = Error.NotFound("Auction.NotFound", "Açık artırma bulunamadı.");
 }

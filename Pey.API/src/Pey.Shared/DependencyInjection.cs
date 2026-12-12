@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,12 @@ public static class DependencyInjection
         // their own WithMessage now answer in Turkish instead of English.
         // Global and static: set once at startup, before any validator runs.
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("tr");
+
+        // Enums go out as their names ("Draft") instead of numbers (0). A number means nothing to
+        // the frontend and would silently change meaning if the enum members were reordered.
+        // Also accepts names in request bodies.
+        services.ConfigureHttpJsonOptions(options =>
+            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
         services.AddScoped<ISender, Sender>();
 

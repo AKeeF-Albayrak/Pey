@@ -12,4 +12,9 @@ internal sealed class UserContext(IHttpContextAccessor httpContextAccessor) : IU
         Guid.TryParse(httpContextAccessor.HttpContext?.User.FindFirst(SubjectClaimType)?.Value, out var userId)
             ? userId
             : throw new InvalidOperationException("No authenticated user in the current request.");
+
+    public Guid? UserIdOrNull =>
+    Guid.TryParse(httpContextAccessor.HttpContext?.User.FindFirst(SubjectClaimType)?.Value, out var userId)
+        ? userId
+        : null;
 }

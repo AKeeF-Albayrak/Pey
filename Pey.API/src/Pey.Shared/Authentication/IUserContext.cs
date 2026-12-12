@@ -4,4 +4,6 @@ namespace Pey.Shared.Authentication;
 public interface IUserContext
 {
     Guid UserId { get; }
+
+    Guid? UserIdOrNull { get; }
 }
