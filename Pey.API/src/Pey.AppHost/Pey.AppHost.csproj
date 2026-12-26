@@ -14,10 +14,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="13.6.5" />
     <PackageReference Include="CommunityToolkit.Aspire.Hosting.Minio" Version="13.5.0" />
+    <!-- Not used directly: Aspire.Hosting 13.6.5 asks for 18.1.0, which has a known vulnerability
+         (GHSA-r5w3-c3gf-w53h). Remove this line once Aspire asks for 18.1.2 or later. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
 </Project>

@@ -31,7 +31,7 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.1")
 
 var smtp = mailpit.GetEndpoint("smtp");
 
-builder.AddProject<Projects.Pey_API>("api")
+var api = builder.AddProject<Projects.Pey_API>("api")
     .WithReference(db)
     .WithReference(redis)
     .WithReference(rabbitmq)
@@ -44,5 +44,12 @@ builder.AddProject<Projects.Pey_API>("api")
     .WaitFor(rabbitmq)
     .WaitFor(minio)
     .WaitFor(mailpit);
+
+// Runs "npm run dev" for the frontend, installing its npm packages first if needed.
+// The path is relative to this project's folder. Aspire picks the port; open it from the dashboard.
+// Vite allows one dev server per project: if "npm run dev" is already open in a terminal, close it
+// first, or this resource stops right after starting.
+builder.AddViteApp("client", "../../../pey-client")
+    .WaitFor(api);
 
 builder.Build().Run();
