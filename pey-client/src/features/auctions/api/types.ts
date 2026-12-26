@@ -5,3 +5,26 @@ export type Category = {
   name: string
   slug: string
 }
+
+// The API sends enums as text, so a union of strings is enough. The names are case-sensitive.
+export type AuctionStatus =
+  | 'Draft'
+  | 'Scheduled'
+  | 'Active'
+  | 'Ended'
+  | 'Sold'
+  | 'Unsold'
+  | 'Cancelled'
+
+// Mirrors AuctionListItem in the API.
+export type AuctionListItem = {
+  id: string
+  title: string
+  categoryName: string
+  currentPrice: number
+  buyNowPrice: number | null
+  bidCount: number
+  status: AuctionStatus
+  startsAt: string // JSON has no date type either: ISO text in UTC.
+  endsAt: string
+}
