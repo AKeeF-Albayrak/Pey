@@ -13,3 +13,19 @@ export function shouldRetry(failureCount: number, error: unknown) {
 
   return !isClientError && failureCount < 3
 }
+
+// The API's error format (ProblemDetails). "errors" is filled only for validation errors:
+// { "Email": ["Geçerli bir e-posta adresi girin."] }
+type ApiProblem = {
+  detail?: string
+  errors?: Record<string, string[]>
+}
+
+// Only for 4xx: those messages are written for the user. A 5xx or a lost connection has none.
+export function getProblem(error: unknown): ApiProblem | undefined {
+  if (!isAxiosError<ApiProblem>(error) || !error.response || error.response.status >= 500) {
+    return undefined
+  }
+
+  return error.response.data
+}

@@ -46,10 +46,13 @@ var api = builder.AddProject<Projects.Pey_API>("api")
     .WaitFor(mailpit);
 
 // Runs "npm run dev" for the frontend, installing its npm packages first if needed.
-// The path is relative to this project's folder. Aspire picks the port; open it from the dashboard.
+// The path is relative to this project's folder.
 // Vite allows one dev server per project: if "npm run dev" is already open in a terminal, close it
 // first, or this resource stops right after starting.
 builder.AddViteApp("client", "../../../pey-client")
+    // A fixed port, because the address must not change between runs: the link in the confirmation
+    // email points here, and the browser keeps the login (localStorage) separately per address.
+    .WithEndpoint("http", endpoint => endpoint.Port = 5173)
     .WaitFor(api);
 
 builder.Build().Run();

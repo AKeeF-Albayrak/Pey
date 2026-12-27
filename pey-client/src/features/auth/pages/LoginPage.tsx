@@ -1,0 +1,61 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { Link, useLocation } from 'react-router'
+import { FormError } from '../../../shared/components/FormError'
+import { SubmitButton } from '../../../shared/components/SubmitButton'
+import { TextField } from '../../../shared/components/TextField'
+import { showServerErrors } from '../../../shared/lib/showServerErrors'
+import { login } from '../api/authApi'
+import { AuthCard } from '../components/AuthCard'
+import { loginSchema } from '../schemas'
+import type { LoginForm } from '../schemas'
+
+export function LoginPage() {
+  const location = useLocation()
+  const form = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  })
+  const { errors, isSubmitting } = form.formState
+
+  // Runs only if the schema finds no error.
+  async function onSubmit(values: LoginForm) {
+    try {
+      await login(values) // On success GuestOnly redirects; nothing else to do here.
+    } catch (error) {
+      showServerErrors(error, form)
+    }
+  }
+
+  return (
+    <AuthCard title="Giriş yap">
+      {/* noValidate turns off the browser's own messages, so only ours are shown. */}
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        {/* autoComplete tells password managers what to fill in. */}
+        <TextField
+          label="E-posta"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...form.register('email')}
+        />
+        <TextField
+          label="Şifre"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...form.register('password')}
+        />
+        <FormError message={errors.root?.message} />
+        <SubmitButton isSubmitting={isSubmitting}>Giriş yap</SubmitButton>
+      </form>
+
+      <p className="mt-6 text-sm text-slate-400">
+        Hesabın yok mu?{' '}
+        <Link to="/register" state={location.state} className="text-cyan-400 hover:underline">
+          Kayıt ol
+        </Link>
+      </p>
+    </AuthCard>
+  )
+}

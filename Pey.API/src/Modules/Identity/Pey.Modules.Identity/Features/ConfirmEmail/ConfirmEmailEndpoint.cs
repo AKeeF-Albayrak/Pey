@@ -10,9 +10,8 @@ internal sealed class ConfirmEmailEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        // GET because it is opened by clicking a link in the email. That's acceptable here:
-        // confirming is idempotent, so opening the link again does no harm.
-        // When the frontend exists, the link will go to a page that calls this endpoint.
+        // The link in the email opens the frontend's /confirm-email page, which calls this endpoint.
+        // GET is acceptable here: confirming is idempotent, so calling it again does no harm.
         app.MapGet("/auth/confirm-email", async (Guid userId, string token, ISender sender, CancellationToken cancellationToken) =>
             {
                 var result = await sender.Send(new ConfirmEmailCommand(userId, token), cancellationToken);

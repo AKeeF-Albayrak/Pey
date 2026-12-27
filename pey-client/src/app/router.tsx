@@ -1,6 +1,10 @@
 import { createBrowserRouter } from 'react-router'
 import { AuctionDetailPage } from '../features/auctions/pages/AuctionDetailPage'
 import { AuctionListPage } from '../features/auctions/pages/AuctionListPage'
+import { GuestOnly } from '../features/auth/components/GuestOnly'
+import { ConfirmEmailPage } from '../features/auth/pages/ConfirmEmailPage'
+import { LoginPage } from '../features/auth/pages/LoginPage'
+import { RegisterPage } from '../features/auth/pages/RegisterPage'
 import { Layout } from './Layout'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -13,6 +17,14 @@ export const router = createBrowserRouter([
       { index: true, element: <AuctionListPage /> },
       // ":id" matches any value; the page reads it with useParams.
       { path: 'auctions/:id', element: <AuctionDetailPage /> },
+      {
+        element: <GuestOnly />,
+        children: [
+          { path: 'login', element: <LoginPage /> },
+          { path: 'register', element: <RegisterPage /> },
+        ],
+      },
+      { path: 'confirm-email', element: <ConfirmEmailPage /> },
       // "*" matches every address that nothing above matched.
       { path: '*', element: <NotFoundPage /> },
     ],
