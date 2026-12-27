@@ -1,0 +1,15 @@
+import { isAxiosError } from 'axios'
+
+export function isNotFound(error: unknown) {
+  return isAxiosError(error) && error.response?.status === 404
+}
+
+// Decides whether TanStack Query tries a failed request again.
+// 4xx means the request itself is wrong (no such auction, bad filter): asking again gives the same
+// answer and only makes the visitor wait. A network problem or a 5xx may pass, so try 3 more times.
+export function shouldRetry(failureCount: number, error: unknown) {
+  const status = isAxiosError(error) ? error.response?.status : undefined
+  const isClientError = status !== undefined && status >= 400 && status < 500
+
+  return !isClientError && failureCount < 3
+}

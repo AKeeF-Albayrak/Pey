@@ -28,3 +28,13 @@ export type AuctionListItem = {
   startsAt: string // JSON has no date type either: ISO text in UTC.
   endsAt: string
 }
+
+// Mirrors GetAuctionQueryResponse: the list item plus everything only the detail page needs.
+export type AuctionDetail = AuctionListItem & {
+  description: string
+  categoryId: string
+  sellerId: string
+  startingPrice: number
+  minIncrement: number
+  createdAt: string
+}

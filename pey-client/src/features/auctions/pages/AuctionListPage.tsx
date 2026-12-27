@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { LoadError } from '../../../shared/components/LoadError'
+import { Message } from '../../../shared/components/Message'
 import { Pagination } from '../../../shared/components/Pagination'
 import { useAuctions } from '../api/useAuctions'
 import { AuctionCard } from '../components/AuctionCard'
@@ -62,16 +63,7 @@ function AuctionResults({ auctions, onPageChange }: AuctionResultsProps) {
 
   if (auctions.isError) {
     return (
-      <Message text="İlanlar yüklenemedi.">
-        <button
-          type="button"
-          disabled={auctions.isFetching}
-          onClick={() => auctions.refetch()}
-          className="cursor-pointer text-cyan-400 hover:underline disabled:opacity-40"
-        >
-          {auctions.isFetching ? 'Deneniyor...' : 'Tekrar dene'}
-        </button>
-      </Message>
+      <LoadError text="İlanlar yüklenemedi." isRetrying={auctions.isFetching} onRetry={() => auctions.refetch()} />
     )
   }
 
@@ -91,7 +83,8 @@ function AuctionResults({ auctions, onPageChange }: AuctionResultsProps) {
   return (
     // isPlaceholderData: the old page is still shown while the new one loads, so dim it.
     <div className={auctions.isPlaceholderData ? 'opacity-50' : ''}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* grid-cols-1 looks unnecessary, but without it a very long word stretches the page on a phone. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((auction) => (
           <AuctionCard key={auction.id} auction={auction} />
         ))}
@@ -116,15 +109,6 @@ function AuctionGridSkeleton() {
           </div>
         </div>
       ))}
-    </div>
-  )
-}
-
-function Message({ text, children }: { text: string; children: ReactNode }) {
-  return (
-    <div className="rounded-xl border border-slate-700 bg-slate-800 p-10 text-center">
-      <p className="mb-3">{text}</p>
-      {children}
     </div>
   )
 }

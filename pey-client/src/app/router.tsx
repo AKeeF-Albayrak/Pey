@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router'
+import { AuctionDetailPage } from '../features/auctions/pages/AuctionDetailPage'
 import { AuctionListPage } from '../features/auctions/pages/AuctionListPage'
 import { Layout } from './Layout'
+import { NotFoundPage } from './NotFoundPage'
 
 // Which address shows which page. Layout has no path of its own; it only wraps its children.
 export const router = createBrowserRouter([
@@ -9,6 +11,10 @@ export const router = createBrowserRouter([
     children: [
       // index = the page for the parent's own address, here "/".
       { index: true, element: <AuctionListPage /> },
+      // ":id" matches any value; the page reads it with useParams.
+      { path: 'auctions/:id', element: <AuctionDetailPage /> },
+      // "*" matches every address that nothing above matched.
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])
