@@ -4,6 +4,7 @@ import { AuctionListPage } from '../features/auctions/pages/AuctionListPage'
 import { CreateAuctionPage } from '../features/auctions/pages/CreateAuctionPage'
 import { EditAuctionPage } from '../features/auctions/pages/EditAuctionPage'
 import { MyAuctionsPage } from '../features/auctions/pages/MyAuctionsPage'
+import { WatchlistPage } from '../features/auctions/pages/WatchlistPage'
 import { GuestOnly } from '../features/auth/components/GuestOnly'
 import { RequireLogin } from '../features/auth/components/RequireLogin'
 import { SellerOnly } from '../features/auth/components/SellerOnly'
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
         element: <RequireLogin />,
         children: [
           { path: 'me/auctions', element: <MyAuctionsPage /> },
+          { path: 'me/watchlist', element: <WatchlistPage /> },
           {
             element: <SellerOnly />,
             children: [

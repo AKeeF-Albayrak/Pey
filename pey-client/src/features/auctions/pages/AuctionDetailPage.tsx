@@ -6,6 +6,7 @@ import { useAuction } from '../api/useAuction'
 import { OwnerActions } from '../components/OwnerActions'
 import { PricePanel } from '../components/PricePanel'
 import { StatusBadge } from '../components/StatusBadge'
+import { WatchButton } from '../components/WatchButton'
 
 export function AuctionDetailPage() {
   // The ":id" part of the address. TypeScript can't know which route shows this page, so it says
@@ -64,6 +65,7 @@ export function AuctionDetailPage() {
             otherwise the box is as tall as the grid and has no room to stick. */}
         <aside className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <PricePanel auction={auction} />
+          <WatchButton auction={auction} />
           <OwnerActions auction={auction} />
         </aside>
 

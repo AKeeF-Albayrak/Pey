@@ -37,4 +37,5 @@ export type AuctionDetail = AuctionListItem & {
   startingPrice: number
   minIncrement: number
   createdAt: string
+  isWatching: boolean // By the logged-in user; always false for a visitor.
 }

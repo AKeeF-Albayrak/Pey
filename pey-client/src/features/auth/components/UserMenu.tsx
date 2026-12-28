@@ -1,36 +1,22 @@
 import { Link, useLocation } from 'react-router'
-import { logout } from '../../../shared/api/session'
 import { useAuthStore } from '../../../stores/authStore'
 import { useMe } from '../api/useMe'
+import { AccountMenu } from './AccountMenu'
 
 const GUEST_PAGES = ['/login', '/register']
 
 export function UserMenu() {
   const isLoggedIn = useAuthStore((state) => state.session !== null)
   const { data: me } = useMe()
-  const isSeller = me?.roles.includes('Seller') ?? false
   const location = useLocation()
 
   if (isLoggedIn) {
     return (
       <div className="flex min-w-0 items-center gap-2 text-sm sm:gap-4">
-        {/* On a phone a seller's menu has no room for the name; the links matter more. */}
-        <span className={`truncate ${isSeller ? 'hidden sm:block' : ''}`}>{me?.fullName}</span>
-        {isSeller && (
-          <Link to="/me/auctions" className="shrink-0 rounded-lg px-2 py-2 font-medium hover:bg-slate-800 sm:px-4">
-            İlanlarım
-          </Link>
-        )}
         <Link to="/sell" className="shrink-0 rounded-lg bg-cyan-400 px-4 py-2 font-medium text-slate-900 hover:bg-cyan-300">
           İlan ver
         </Link>
-        <button
-          type="button"
-          onClick={() => logout()}
-          className="shrink-0 cursor-pointer rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-medium hover:bg-slate-700"
-        >
-          Çıkış
-        </button>
+        <AccountMenu me={me} />
       </div>
     )
   }

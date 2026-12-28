@@ -6,5 +6,6 @@ export function refreshAuctions() {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: ['auctions'] }),
     queryClient.invalidateQueries({ queryKey: ['my-auctions'] }),
+    queryClient.invalidateQueries({ queryKey: ['watchlist'] }),
   ])
 }
