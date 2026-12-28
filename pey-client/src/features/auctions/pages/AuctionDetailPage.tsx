@@ -3,6 +3,7 @@ import { isNotFound } from '../../../shared/api/errors'
 import { LoadError } from '../../../shared/components/LoadError'
 import { Message } from '../../../shared/components/Message'
 import { useAuction } from '../api/useAuction'
+import { OwnerActions } from '../components/OwnerActions'
 import { PricePanel } from '../components/PricePanel'
 import { StatusBadge } from '../components/StatusBadge'
 
@@ -63,6 +64,7 @@ export function AuctionDetailPage() {
             otherwise the box is as tall as the grid and has no room to stick. */}
         <aside className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <PricePanel auction={auction} />
+          <OwnerActions auction={auction} />
         </aside>
 
         <section>

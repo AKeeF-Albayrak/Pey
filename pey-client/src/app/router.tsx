@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import { AuctionDetailPage } from '../features/auctions/pages/AuctionDetailPage'
 import { AuctionListPage } from '../features/auctions/pages/AuctionListPage'
 import { CreateAuctionPage } from '../features/auctions/pages/CreateAuctionPage'
+import { EditAuctionPage } from '../features/auctions/pages/EditAuctionPage'
 import { MyAuctionsPage } from '../features/auctions/pages/MyAuctionsPage'
 import { GuestOnly } from '../features/auth/components/GuestOnly'
 import { RequireLogin } from '../features/auth/components/RequireLogin'
@@ -32,7 +33,13 @@ export const router = createBrowserRouter([
         element: <RequireLogin />,
         children: [
           { path: 'me/auctions', element: <MyAuctionsPage /> },
-          { element: <SellerOnly />, children: [{ path: 'sell', element: <CreateAuctionPage /> }] },
+          {
+            element: <SellerOnly />,
+            children: [
+              { path: 'sell', element: <CreateAuctionPage /> },
+              { path: 'auctions/:id/edit', element: <EditAuctionPage /> },
+            ],
+          },
         ],
       },
       { path: 'confirm-email', element: <ConfirmEmailPage /> },

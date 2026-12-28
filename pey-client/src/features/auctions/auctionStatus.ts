@@ -17,3 +17,8 @@ export const allStatuses = Object.keys(statusLabels) as AuctionStatus[]
 export function isOver(status: AuctionStatus) {
   return ['Ended', 'Sold', 'Unsold', 'Cancelled'].includes(status)
 }
+
+// Same rule as Auction.Update in the API.
+export function canEdit(status: AuctionStatus) {
+  return status === 'Draft' || status === 'Scheduled'
+}
