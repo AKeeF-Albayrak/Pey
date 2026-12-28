@@ -2,7 +2,11 @@ import type { FieldValues, Path, UseFormReturn } from 'react-hook-form'
 import { getProblem } from '../api/errors'
 
 // Puts the API's answer into the form: field errors under their inputs, the rest above the button.
-export function showServerErrors<T extends FieldValues>(error: unknown, form: UseFormReturn<T>) {
+// TInput is what the inputs hold, TOutput what the schema turns it into; errors belong to inputs.
+export function showServerErrors<TInput extends FieldValues, TOutput>(
+  error: unknown,
+  form: UseFormReturn<TInput, unknown, TOutput>,
+) {
   const problem = getProblem(error)
   let isShown = false
 
@@ -11,7 +15,7 @@ export function showServerErrors<T extends FieldValues>(error: unknown, form: Us
     const field = key.charAt(0).toLowerCase() + key.slice(1)
 
     if (field in form.getValues()) {
-      form.setError(field as Path<T>, { message: messages.join(' ') })
+      form.setError(field as Path<TInput>, { message: messages.join(' ') })
       isShown = true
     }
   }

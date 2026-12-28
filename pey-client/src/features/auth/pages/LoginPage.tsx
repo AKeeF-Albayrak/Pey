@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation } from 'react-router'
 import { FormError } from '../../../shared/components/FormError'
-import { SubmitButton } from '../../../shared/components/SubmitButton'
-import { TextField } from '../../../shared/components/TextField'
+import { PrimaryButton } from '../../../shared/components/PrimaryButton'
+import { TextField } from '../../../shared/components/Field'
 import { showServerErrors } from '../../../shared/lib/showServerErrors'
 import { login } from '../api/authApi'
 import { AuthCard } from '../components/AuthCard'
@@ -47,7 +47,7 @@ export function LoginPage() {
           {...form.register('password')}
         />
         <FormError message={errors.root?.message} />
-        <SubmitButton isSubmitting={isSubmitting}>Giriş yap</SubmitButton>
+        <PrimaryButton type="submit" isBusy={isSubmitting}>Giriş yap</PrimaryButton>
       </form>
 
       <p className="mt-6 text-sm text-slate-400">

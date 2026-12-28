@@ -35,7 +35,9 @@ export async function getAccessToken() {
 // A refresh token works once. If two requests or two tabs sent the same one, the API would take the
 // second for a stolen token and end the session. The lock is shared by all tabs of this site, so
 // only one of them refreshes and the others wait for it.
-function refreshAccessToken() {
+// force: get a new token even if the current one is still valid. Needed when the user's roles
+// change, because the roles are written inside the token.
+export function refreshAccessToken({ force = false } = {}) {
   return navigator.locks.request(LOCK_NAME, async () => {
     // Another tab may have refreshed (or logged out) while we waited: look again before asking.
     await useAuthStore.persist.rehydrate()
@@ -45,7 +47,7 @@ function refreshAccessToken() {
       return null
     }
 
-    if (isFresh(session)) {
+    if (!force && isFresh(session)) {
       return session.accessToken
     }
 

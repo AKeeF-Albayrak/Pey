@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation } from 'react-router'
 import { FormError } from '../../../shared/components/FormError'
-import { SubmitButton } from '../../../shared/components/SubmitButton'
-import { TextField } from '../../../shared/components/TextField'
+import { PrimaryButton } from '../../../shared/components/PrimaryButton'
+import { TextField } from '../../../shared/components/Field'
 import { showServerErrors } from '../../../shared/lib/showServerErrors'
 import { register } from '../api/authApi'
 import { AuthCard } from '../components/AuthCard'
@@ -69,7 +69,7 @@ export function RegisterPage() {
           {...form.register('password')}
         />
         <FormError message={errors.root?.message} />
-        <SubmitButton isSubmitting={isSubmitting}>Kayıt ol</SubmitButton>
+        <PrimaryButton type="submit" isBusy={isSubmitting}>Kayıt ol</PrimaryButton>
       </form>
 
       <p className="mt-6 text-sm text-slate-400">

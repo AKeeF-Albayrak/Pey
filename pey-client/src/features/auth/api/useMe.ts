@@ -22,6 +22,7 @@ export function useMe() {
       return response.data
     },
     enabled: isLoggedIn, // A visitor has no profile; asking would only give a 401.
-    staleTime: 5 * 60 * 1000,
+    // No staleTime: the profile is asked again when the user returns to this tab, so an email
+    // confirmed in another tab is noticed here without a page refresh.
   })
 }

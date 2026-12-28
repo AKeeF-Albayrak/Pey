@@ -4,8 +4,8 @@ import { Link, useSearchParams } from 'react-router'
 import { getProblem } from '../../../shared/api/errors'
 import { FormError } from '../../../shared/components/FormError'
 import { LoadError } from '../../../shared/components/LoadError'
-import { SubmitButton } from '../../../shared/components/SubmitButton'
-import { TextField } from '../../../shared/components/TextField'
+import { PrimaryButton } from '../../../shared/components/PrimaryButton'
+import { TextField } from '../../../shared/components/Field'
 import { showServerErrors } from '../../../shared/lib/showServerErrors'
 import { useAuthStore } from '../../../stores/authStore'
 import { resendConfirmation } from '../api/authApi'
@@ -83,7 +83,7 @@ function ResendForm() {
         {...form.register('email')}
       />
       <FormError message={errors.root?.message} />
-      <SubmitButton isSubmitting={isSubmitting}>Yeni bağlantı gönder</SubmitButton>
+      <PrimaryButton type="submit" isBusy={isSubmitting}>Yeni bağlantı gönder</PrimaryButton>
     </form>
   )
 }

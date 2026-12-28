@@ -1,5 +1,6 @@
 import { api } from '../../../shared/api/client'
-import { startSession } from '../../../shared/api/session'
+import { queryClient } from '../../../shared/api/queryClient'
+import { refreshAccessToken, startSession } from '../../../shared/api/session'
 import type { TokenPair } from '../../../shared/api/session'
 import type { LoginForm, RegisterForm, ResendForm } from '../schemas'
 
@@ -17,4 +18,12 @@ export async function register(form: RegisterForm) {
 
 export async function resendConfirmation(form: ResendForm) {
   await api.post('/auth/resend-confirmation', form)
+}
+
+export async function becomeSeller() {
+  await api.post('/me/seller')
+  // The current token was made before the change and still says "Buyer" only; without a new one
+  // the API would refuse the first auction with 403.
+  await refreshAccessToken({ force: true })
+  await queryClient.invalidateQueries({ queryKey: ['me'] })
 }
