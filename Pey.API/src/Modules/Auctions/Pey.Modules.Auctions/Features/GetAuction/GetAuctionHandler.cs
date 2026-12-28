@@ -21,7 +21,10 @@ internal sealed class GetAuctionHandler(AuctionsDbContext dbContext) : IQueryHan
         select new GetAuctionQueryResponse(
             a.Id, a.Title, a.Description, a.CategoryId, c.Name, a.SellerId,
             a.StartingPrice, a.MinIncrement, a.BuyNowPrice, a.CurrentPrice, a.BidCount,
-            a.Status, a.StartsAt, a.EndsAt, a.CreatedAt))
+            a.Status, a.StartsAt, a.EndsAt, a.CreatedAt,
+            // Becomes an EXISTS inside the same SQL query, so there is no extra trip to the database.
+            // A visitor's RequesterId is null, which matches no row: false.
+            dbContext.Watchlist.Any(w => w.AuctionId == a.Id && w.UserId == request.RequesterId)))
         .FirstOrDefaultAsync(cancellationToken);
 
         // A hidden draft and a missing id look the same (404), so nobody can probe for drafts.
