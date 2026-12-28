@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
 import { formatDateTime, formatPrice, formatRemaining } from '../../../shared/lib/format'
 import type { AuctionListItem } from '../api/types'
+import { isOver } from '../auctionStatus'
 import { useTimeLeft } from '../hooks/useTimeLeft'
 import { StatusBadge } from './StatusBadge'
 
 export function AuctionCard({ auction }: { auction: AuctionListItem }) {
-  const { remaining, isEndingSoon } = useTimeLeft(auction)
-  const isScheduled = auction.status === 'Scheduled'
+  const { isEndingSoon } = useTimeLeft(auction)
 
   return (
     // relative: the link in the title stretches over this box (see below).
@@ -38,7 +38,7 @@ export function AuctionCard({ auction }: { auction: AuctionListItem }) {
         {/* mt-auto pushes the prices to the bottom, so they line up even if a title is longer. */}
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div>
-            <p className="text-sm text-slate-400">Güncel fiyat</p>
+            <p className="text-sm text-slate-400">{isOver(auction.status) ? 'Son fiyat' : 'Güncel fiyat'}</p>
             <p className="text-xl font-bold text-cyan-400">{formatPrice(auction.currentPrice)}</p>
             {/* Not "buyNowPrice && ...": for the number 0 that would print a 0 on the page. */}
             {auction.buyNowPrice !== null && (
@@ -46,22 +46,35 @@ export function AuctionCard({ auction }: { auction: AuctionListItem }) {
             )}
           </div>
 
-          {isScheduled ? (
-            <div className="text-right">
-              <p className="text-sm text-slate-400">Başlangıç</p>
-              <p className="text-sm font-medium">{formatDateTime(auction.startsAt)}</p>
-            </div>
-          ) : (
-            <div className="text-right">
-              <p className="text-sm text-slate-400">Kalan süre</p>
-              {/* tabular-nums: all digits are equally wide, so the text doesn't shake every second. */}
-              <p className={`font-medium tabular-nums ${isEndingSoon ? 'text-orange-400' : ''}`}>
-                {formatRemaining(remaining)}
-              </p>
-            </div>
-          )}
+          <TimeInfo auction={auction} />
         </div>
       </div>
     </article>
+  )
+}
+
+// Only an active auction is counting down. Before that the start matters, afterwards the end.
+function TimeInfo({ auction }: { auction: AuctionListItem }) {
+  const { remaining, isEndingSoon } = useTimeLeft(auction)
+
+  if (auction.status === 'Active') {
+    return (
+      <div className="text-right">
+        <p className="text-sm text-slate-400">Kalan süre</p>
+        {/* tabular-nums: all digits are equally wide, so the text doesn't shake every second. */}
+        <p className={`font-medium tabular-nums ${isEndingSoon ? 'text-orange-400' : ''}`}>
+          {formatRemaining(remaining)}
+        </p>
+      </div>
+    )
+  }
+
+  const hasEnded = isOver(auction.status)
+
+  return (
+    <div className="text-right">
+      <p className="text-sm text-slate-400">{hasEnded ? 'Bitiş' : 'Başlangıç'}</p>
+      <p className="text-sm font-medium">{formatDateTime(hasEnded ? auction.endsAt : auction.startsAt)}</p>
+    </div>
   )
 }

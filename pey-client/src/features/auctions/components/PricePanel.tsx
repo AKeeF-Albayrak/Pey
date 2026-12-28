@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react'
 import { formatDateTime, formatPrice, formatRemaining } from '../../../shared/lib/format'
 import type { AuctionDetail } from '../api/types'
+import { isOver } from '../auctionStatus'
 import { useTimeLeft } from '../hooks/useTimeLeft'
 
 // Information only for now. The bid form goes here once the bidding API exists (phase 2).
 export function PricePanel({ auction }: { auction: AuctionDetail }) {
-  const isOver = ['Ended', 'Sold', 'Unsold', 'Cancelled'].includes(auction.status)
-
   return (
     <div className="rounded-xl border border-slate-700 bg-slate-800 p-6">
-      <p className="text-sm text-slate-400">{isOver ? 'Son fiyat' : 'Güncel fiyat'}</p>
+      <p className="text-sm text-slate-400">{isOver(auction.status) ? 'Son fiyat' : 'Güncel fiyat'}</p>
       <p className="text-3xl font-bold text-cyan-400">{formatPrice(auction.currentPrice)}</p>
 
       <div className="my-5 rounded-lg bg-slate-900 p-4">

@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import { AuctionDetailPage } from '../features/auctions/pages/AuctionDetailPage'
 import { AuctionListPage } from '../features/auctions/pages/AuctionListPage'
 import { CreateAuctionPage } from '../features/auctions/pages/CreateAuctionPage'
+import { MyAuctionsPage } from '../features/auctions/pages/MyAuctionsPage'
 import { GuestOnly } from '../features/auth/components/GuestOnly'
 import { RequireLogin } from '../features/auth/components/RequireLogin'
 import { SellerOnly } from '../features/auth/components/SellerOnly'
@@ -29,7 +30,10 @@ export const router = createBrowserRouter([
       },
       {
         element: <RequireLogin />,
-        children: [{ element: <SellerOnly />, children: [{ path: 'sell', element: <CreateAuctionPage /> }] }],
+        children: [
+          { path: 'me/auctions', element: <MyAuctionsPage /> },
+          { element: <SellerOnly />, children: [{ path: 'sell', element: <CreateAuctionPage /> }] },
+        ],
       },
       { path: 'confirm-email', element: <ConfirmEmailPage /> },
       // "*" matches every address that nothing above matched.

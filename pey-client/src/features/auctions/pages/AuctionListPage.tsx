@@ -1,9 +1,8 @@
 import { Link, useSearchParams } from 'react-router'
-import { LoadError } from '../../../shared/components/LoadError'
 import { Message } from '../../../shared/components/Message'
-import { Pagination } from '../../../shared/components/Pagination'
+import { parsePage } from '../../../shared/lib/parsePage'
 import { useAuctions } from '../api/useAuctions'
-import { AuctionCard } from '../components/AuctionCard'
+import { AuctionResults } from '../components/AuctionResults'
 import { CategoryFilter } from '../components/CategoryFilter'
 
 export function AuctionListPage() {
@@ -44,78 +43,13 @@ export function AuctionListPage() {
       <CategoryFilter selectedId={categoryId} onSelect={changeCategory} />
       <p className="mt-2 mb-4 text-sm text-slate-400">Sıralama: Bitişe en yakın</p>
 
-      <AuctionResults auctions={auctions} onPageChange={changePage} />
+      <AuctionResults auctions={auctions} onPageChange={changePage}>
+        <Message text="Burada gösterilecek ilan yok.">
+          <Link to="/" className="text-cyan-400 hover:underline">
+            Tüm ilanları gör
+          </Link>
+        </Message>
+      </AuctionResults>
     </>
   )
-}
-
-type AuctionResultsProps = {
-  // "Whatever useAuctions returns", so the type never has to be written by hand.
-  auctions: ReturnType<typeof useAuctions>
-  onPageChange: (page: number) => void
-}
-
-// Exactly one of four things is on screen: loading, error, empty or the cards.
-function AuctionResults({ auctions, onPageChange }: AuctionResultsProps) {
-  if (auctions.isPending) {
-    return <AuctionGridSkeleton />
-  }
-
-  if (auctions.isError) {
-    return (
-      <LoadError text="İlanlar yüklenemedi." isRetrying={auctions.isFetching} onRetry={() => auctions.refetch()} />
-    )
-  }
-
-  const { items, page, totalPages, hasNextPage } = auctions.data
-
-  // Also reached by an address like ?page=99, which is past the last page.
-  if (items.length === 0) {
-    return (
-      <Message text="Burada gösterilecek ilan yok.">
-        <Link to="/" className="text-cyan-400 hover:underline">
-          Tüm ilanları gör
-        </Link>
-      </Message>
-    )
-  }
-
-  return (
-    // isPlaceholderData: the old page is still shown while the new one loads, so dim it.
-    <div className={auctions.isPlaceholderData ? 'opacity-50' : ''}>
-      {/* grid-cols-1 looks unnecessary, but without it a very long word stretches the page on a phone. */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((auction) => (
-          <AuctionCard key={auction.id} auction={auction} />
-        ))}
-      </div>
-      <Pagination page={page} totalPages={totalPages} hasNextPage={hasNextPage} onPageChange={onPageChange} />
-    </div>
-  )
-}
-
-// Gray boxes in the shape of the real cards, so the page doesn't jump when the data arrives.
-function AuctionGridSkeleton() {
-  return (
-    <div role="status" aria-label="Yükleniyor" className="grid animate-pulse gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 6 }, (_, index) => (
-        // The index is fine as a key here: these boxes never change order.
-        <div key={index} className="overflow-hidden rounded-xl border border-slate-700 bg-slate-800">
-          <div className="aspect-video bg-slate-700" />
-          <div className="space-y-3 p-4">
-            <div className="h-4 w-1/3 rounded bg-slate-700" />
-            <div className="h-5 w-3/4 rounded bg-slate-700" />
-            <div className="h-7 w-1/2 rounded bg-slate-700" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-// The URL can contain anything (?page=abc, ?page=-1); fall back to page 1 instead of asking the
-// API for a page that can't exist.
-function parsePage(value: string | null) {
-  const page = Number(value)
-  return Number.isInteger(page) && page >= 1 ? page : 1
 }
