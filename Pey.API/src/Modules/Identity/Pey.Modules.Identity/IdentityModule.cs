@@ -39,6 +39,13 @@ public static class IdentityModule
 
                 options.User.RequireUniqueEmail = true;
 
+                // The user name is the email. The default list lacks characters that are valid in an
+                // email, such as the ' in o'neil@example.com. This is still a list of allowed ones:
+                // spaces, quotes, < and > stay out.
+                options.User.AllowedUserNameCharacters =
+                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" +
+                    "@.!#$%&'*+-/=?^_`{|}~";
+
                 // Slows down password guessing: 5 wrong attempts lock the account for 5 minutes.
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
@@ -46,6 +53,7 @@ public static class IdentityModule
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<UsersDbContext>()
+            .AddErrorDescriber<TurkishIdentityErrorDescriber>()
             // Generates and checks the email confirmation tokens (AddIdentityCore leaves it out).
             .AddDefaultTokenProviders();
 
