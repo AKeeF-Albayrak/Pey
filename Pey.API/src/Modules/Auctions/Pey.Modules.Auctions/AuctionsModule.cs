@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pey.Modules.Auctions.Infrastructure;
+using Pey.Modules.Auctions.Infrastructure.Storage;
 using Pey.Shared;
 
 namespace Pey.Modules.Auctions;
@@ -20,6 +21,9 @@ public static class AuctionsModule
 
         builder.Services.AddModule(typeof(AuctionsModule).Assembly);
 
+        // Singleton: one client keeps its connections open and is safe to share between requests.
+        builder.Services.AddSingleton<ImageStorage>();
+
         return builder;
     }
 
@@ -32,4 +36,8 @@ public static class AuctionsModule
 
         await dbContext.Database.MigrateAsync();
     }
+
+    // Like the migrations: prepares what the module needs, and does nothing if it is already there.
+    public static Task EnsureAuctionImageBucketAsync(this WebApplication app) =>
+        app.Services.GetRequiredService<ImageStorage>().EnsureBucketAsync();
 }

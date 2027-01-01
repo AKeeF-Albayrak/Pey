@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Pey.Modules.Auctions.Features.GetAuctions;
 using Pey.Modules.Auctions.Infrastructure;
+using Pey.Modules.Auctions.Infrastructure.Storage;
 using Pey.Shared.Messaging;
 using Pey.Shared.Results;
 
 namespace Pey.Modules.Auctions.Features.GetMyAuctions;
 
-internal sealed class GetMyAuctionsHandler(AuctionsDbContext dbContext)
+internal sealed class GetMyAuctionsHandler(AuctionsDbContext dbContext, ImageStorage imageStorage)
     : IQueryHandler<GetMyAuctionsQuery, PagedResponse<AuctionListItem>>
 {
     public async Task<Result<PagedResponse<AuctionListItem>>> Handle(
@@ -24,6 +25,9 @@ internal sealed class GetMyAuctionsHandler(AuctionsDbContext dbContext)
 
         var totalCount = await auctions.CountAsync(cancellationToken);
 
+        // A local variable, because EF Core can put a string into the SQL but not our ImageStorage.
+        var imageBaseUrl = imageStorage.PublicBaseUrl;
+
         var items = await (
             from a in auctions
             join c in dbContext.Categories on a.CategoryId equals c.Id
@@ -32,7 +36,8 @@ internal sealed class GetMyAuctionsHandler(AuctionsDbContext dbContext)
             orderby a.CreatedAt descending, a.Id descending
             select new AuctionListItem(
                 a.Id, a.Title, c.Name, a.CurrentPrice, a.BuyNowPrice, a.BidCount,
-                a.Status, a.StartsAt, a.EndsAt))
+                a.Status, a.StartsAt, a.EndsAt,
+                a.Images.OrderBy(i => i.SortOrder).Select(i => imageBaseUrl + i.ObjectKey).FirstOrDefault()))
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .ToListAsync(cancellationToken);

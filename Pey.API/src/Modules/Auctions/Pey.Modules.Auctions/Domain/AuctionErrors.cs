@@ -27,6 +27,15 @@ internal static class AuctionErrors
     public static readonly Error HasBids =
         Error.Conflict("Auction.HasBids", "Teklif gelmiş bir ilan iptal edilemez.");
 
+    public static readonly Error TooManyImages =
+        Error.Conflict("Auction.TooManyImages", "Bir ilana en fazla 8 fotoğraf eklenebilir.");
+
+    public static readonly Error ImageNotFound =
+        Error.NotFound("Auction.ImageNotFound", "Fotoğraf bulunamadı.");
+
+    public static readonly Error ImageNotUploaded =
+        Error.Conflict("Auction.ImageNotUploaded", "Fotoğraf yüklenmemiş. Lütfen tekrar dene.");
+
     public static readonly Error ChangedMeanwhile =
         Error.Conflict("Auction.ChangedMeanwhile", "Bu ilan az önce değişti. Güncel halini kontrol edip tekrar dene.");
 }

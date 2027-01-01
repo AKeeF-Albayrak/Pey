@@ -4,6 +4,8 @@ namespace Pey.Modules.Auctions.Domain;
 
 internal sealed class Auction
 {
+    private const int MaxImages = 8; // FR-11
+
     private readonly List<AuctionImage> _images = [];
 
     // Required by EF Core: the public constructor takes "now", which is not a mapped property.
@@ -102,6 +104,64 @@ internal sealed class Auction
         UpdatedAt = now;
 
         return Result.Success();
+    }
+
+    // Also asked before an upload starts, so nobody waits for an upload that will be refused anyway.
+    // Images must be loaded (Include), otherwise the list is empty and every photo seems to fit.
+    public Result CanAddImage()
+    {
+        if (Status is not (AuctionStatus.Draft or AuctionStatus.Scheduled))
+        {
+            return AuctionErrors.NotEditable;
+        }
+
+        return _images.Count >= MaxImages ? AuctionErrors.TooManyImages : Result.Success();
+    }
+
+    public Result<AuctionImage> AddImage(string objectKey, DateTimeOffset now)
+    {
+        // The same photo again, e.g. because the first answer got lost: nothing to add.
+        if (_images.Find(i => i.ObjectKey == objectKey) is { } existing)
+        {
+            return existing;
+        }
+
+        var canAdd = CanAddImage();
+
+        if (canAdd.IsFailure)
+        {
+            return canAdd.Error;
+        }
+
+        // Highest number + 1 and not the count: after deleting a photo the count may be taken.
+        var sortOrder = _images.Count == 0 ? 0 : _images.Max(i => i.SortOrder) + 1;
+        var image = new AuctionImage(Id, objectKey, sortOrder, now);
+
+        _images.Add(image);
+
+        // More than bookkeeping: it changes the auction's own row, so RowVersion is checked. Without
+        // it, two photos added at the same moment could both see 7 and end up as 9.
+        UpdatedAt = now;
+
+        return image;
+    }
+
+    public Result<AuctionImage> RemoveImage(Guid imageId, DateTimeOffset now)
+    {
+        if (Status is not (AuctionStatus.Draft or AuctionStatus.Scheduled))
+        {
+            return AuctionErrors.NotEditable;
+        }
+
+        if (_images.Find(i => i.Id == imageId) is not { } image)
+        {
+            return AuctionErrors.ImageNotFound;
+        }
+
+        _images.Remove(image);
+        UpdatedAt = now;
+
+        return image;
     }
 
     public Result Publish(DateTimeOffset now)

@@ -22,4 +22,5 @@ internal sealed record AuctionListItem(
     int BidCount,
     AuctionStatus Status,
     DateTimeOffset StartsAt,
-    DateTimeOffset EndsAt);
+    DateTimeOffset EndsAt,
+    string? ImageUrl); // The first photo; null if there is none.

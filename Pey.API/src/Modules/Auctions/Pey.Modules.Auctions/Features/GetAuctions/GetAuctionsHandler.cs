@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Pey.Modules.Auctions.Domain;
 using Pey.Modules.Auctions.Infrastructure;
+using Pey.Modules.Auctions.Infrastructure.Storage;
 using Pey.Shared.Messaging;
 using Pey.Shared.Results;
 
 namespace Pey.Modules.Auctions.Features.GetAuctions;
 
-internal sealed class GetAuctionsHandler(AuctionsDbContext dbContext)
+internal sealed class GetAuctionsHandler(AuctionsDbContext dbContext, ImageStorage imageStorage)
     : IQueryHandler<GetAuctionsQuery, PagedResponse<AuctionListItem>>
 {
     public async Task<Result<PagedResponse<AuctionListItem>>> Handle(
@@ -36,6 +37,9 @@ internal sealed class GetAuctionsHandler(AuctionsDbContext dbContext)
         // paging, because the total must cover every matching row, not just this page.
         var totalCount = await auctions.CountAsync(cancellationToken);
 
+        // A local variable, because EF Core can put a string into the SQL but not our ImageStorage.
+        var imageBaseUrl = imageStorage.PublicBaseUrl;
+
         // Step 4: second trip, for the rows of this page only. The select picks just the columns the
         // list needs, so Description is never read from the database.
         var items = await (
@@ -47,7 +51,8 @@ internal sealed class GetAuctionsHandler(AuctionsDbContext dbContext)
             orderby a.EndsAt, a.Id
             select new AuctionListItem(
                 a.Id, a.Title, c.Name, a.CurrentPrice, a.BuyNowPrice, a.BidCount,
-                a.Status, a.StartsAt, a.EndsAt))
+                a.Status, a.StartsAt, a.EndsAt,
+                a.Images.OrderBy(i => i.SortOrder).Select(i => imageBaseUrl + i.ObjectKey).FirstOrDefault()))
             // Page 1 skips 0 rows, page 2 skips one page, and so on. These become OFFSET and LIMIT.
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)

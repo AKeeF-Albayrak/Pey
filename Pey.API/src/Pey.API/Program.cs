@@ -35,6 +35,7 @@ if (app.Environment.IsDevelopment())
     // In production, migrations should be applied deliberately, not on every startup.
     await app.ApplyIdentityMigrationsAsync();
     await app.ApplyAuctionsMigrationsAsync();
+    await app.EnsureAuctionImageBucketAsync();
 }
 
 app.UseHttpsRedirection();
