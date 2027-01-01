@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useLocation } from 'react-router'
 import { FormError } from '../../../shared/components/FormError'
 import { PrimaryButton } from '../../../shared/components/PrimaryButton'
-import { TextField } from '../../../shared/components/Field'
+import { PasswordField, TextField } from '../../../shared/components/Field'
 import { showServerErrors } from '../../../shared/lib/showServerErrors'
 import { login } from '../api/authApi'
 import { AuthCard } from '../components/AuthCard'
@@ -28,20 +28,21 @@ export function LoginPage() {
   }
 
   return (
-    <AuthCard title="Giriş yap">
+    <AuthCard title="Giriş yap" subtitle="Açık artırmalara teklif vermek için hesabına gir.">
       {/* noValidate turns off the browser's own messages, so only ours are shown. */}
       <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {/* autoComplete tells password managers what to fill in. */}
         <TextField
           label="E-posta"
           type="email"
+          placeholder="ornek@eposta.com"
           autoComplete="email"
           error={errors.email?.message}
           {...form.register('email')}
         />
-        <TextField
+        <PasswordField
           label="Şifre"
-          type="password"
+          placeholder="••••••••"
           autoComplete="current-password"
           error={errors.password?.message}
           {...form.register('password')}
@@ -50,9 +51,9 @@ export function LoginPage() {
         <PrimaryButton type="submit" isBusy={isSubmitting}>Giriş yap</PrimaryButton>
       </form>
 
-      <p className="mt-6 text-sm text-slate-400">
+      <p className="mt-6 border-t border-line pt-5 text-center text-sm text-slate-400">
         Hesabın yok mu?{' '}
-        <Link to="/register" state={location.state} className="text-cyan-400 hover:underline">
+        <Link to="/register" state={location.state} className="font-semibold text-accent hover:underline">
           Kayıt ol
         </Link>
       </p>

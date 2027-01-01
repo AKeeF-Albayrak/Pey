@@ -13,7 +13,7 @@ export function LoadError({ text, isRetrying, onRetry }: LoadErrorProps) {
         type="button"
         disabled={isRetrying}
         onClick={onRetry}
-        className="cursor-pointer text-cyan-400 hover:underline disabled:opacity-40"
+        className="cursor-pointer text-accent hover:underline disabled:opacity-40"
       >
         {isRetrying ? 'Deneniyor...' : 'Tekrar dene'}
       </button>

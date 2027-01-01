@@ -12,7 +12,10 @@ export function CategoryFilter({ selectedId, onSelect }: CategoryFilterProps) {
 
   return (
     <FilterBar
-      options={categories.map((category) => ({ value: category.id, label: category.name }))}
+      options={[
+        { value: undefined, label: 'Tümü' },
+        ...categories.map((category) => ({ value: category.id, label: category.name })),
+      ]}
       selected={selectedId}
       onSelect={onSelect}
     />

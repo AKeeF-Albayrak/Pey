@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CircleCheck, CircleX, LoaderCircle } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router'
 import { getProblem } from '../../../shared/api/errors'
@@ -6,11 +7,12 @@ import { FormError } from '../../../shared/components/FormError'
 import { LoadError } from '../../../shared/components/LoadError'
 import { PrimaryButton } from '../../../shared/components/PrimaryButton'
 import { TextField } from '../../../shared/components/Field'
+import { ResultCard } from '../../../shared/components/ResultCard'
+import { buttonStyles } from '../../../shared/lib/buttonStyles'
 import { showServerErrors } from '../../../shared/lib/showServerErrors'
 import { useAuthStore } from '../../../stores/authStore'
 import { resendConfirmation } from '../api/authApi'
 import { useConfirmEmail } from '../api/useConfirmEmail'
-import { AuthCard } from '../components/AuthCard'
 import { resendSchema } from '../schemas'
 import type { ResendForm } from '../schemas'
 
@@ -24,19 +26,22 @@ export function ConfirmEmailPage() {
 
   if (isLoading) {
     return (
-      <AuthCard title="E-posta doğrulama">
-        <p className="text-slate-300">Adresin doğrulanıyor...</p>
-      </AuthCard>
+      <ResultCard icon={LoaderCircle} tone="neutral" isSpinning title="E-postan doğrulanıyor">
+        <p className="text-slate-400">Bu işlem birkaç saniye sürebilir.</p>
+      </ResultCard>
     )
   }
 
   if (isSuccess) {
     return (
-      <AuthCard title="E-posta adresin doğrulandı">
-        <Link to={isLoggedIn ? '/' : '/login'} className="text-cyan-400 hover:underline">
+      <ResultCard icon={CircleCheck} tone="success" title="E-postan doğrulandı">
+        <p className="mb-5 text-slate-400">
+          Hesabın artık aktif. {isLoggedIn ? 'Açık artırmalara göz atabilirsin.' : 'Devam etmek için giriş yapabilirsin.'}
+        </p>
+        <Link to={isLoggedIn ? '/' : '/login'} className={`w-full ${buttonStyles.primary}`}>
           {isLoggedIn ? 'İlanlara git' : 'Giriş yap'}
         </Link>
-      </AuthCard>
+      </ResultCard>
     )
   }
 
@@ -47,12 +52,14 @@ export function ConfirmEmailPage() {
 
   // Expired, already replaced, or half-copied link.
   return (
-    <AuthCard title="Bağlantı geçersiz">
-      <p className="mb-6 text-slate-300">
+    <ResultCard icon={CircleX} tone="danger" title="Bağlantı geçersiz">
+      <p className="mb-5 text-slate-400">
         Bu bağlantı geçersiz veya süresi dolmuş. E-posta adresini yaz, yeni bir bağlantı gönderelim.
       </p>
-      <ResendForm />
-    </AuthCard>
+      <div className="text-left">
+        <ResendForm />
+      </div>
+    </ResultCard>
   )
 }
 
@@ -78,6 +85,7 @@ function ResendForm() {
       <TextField
         label="E-posta"
         type="email"
+        placeholder="ornek@eposta.com"
         autoComplete="email"
         error={errors.email?.message}
         {...form.register('email')}

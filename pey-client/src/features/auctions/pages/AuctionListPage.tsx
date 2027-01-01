@@ -28,7 +28,7 @@ export function AuctionListPage() {
 
   return (
     <>
-      <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-800 p-6">
+      <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-panel p-6">
         <div>
           <h1 className="text-2xl font-bold">Süreli açık artırmalar, anlık teklifler</h1>
           <p className="mt-1 text-slate-400">
@@ -36,7 +36,7 @@ export function AuctionListPage() {
           </p>
         </div>
         {auctions.data && (
-          <span className="rounded-full bg-slate-900 px-4 py-2 text-sm">{auctions.data.totalCount} açık artırma</span>
+          <span className="rounded-full bg-page px-4 py-2 text-sm">{auctions.data.totalCount} açık artırma</span>
         )}
       </section>
 
@@ -45,7 +45,7 @@ export function AuctionListPage() {
 
       <AuctionResults auctions={auctions} onPageChange={changePage}>
         <Message text="Burada gösterilecek ilan yok.">
-          <Link to="/" className="text-cyan-400 hover:underline">
+          <Link to="/" className="text-accent hover:underline">
             Tüm ilanları gör
           </Link>
         </Message>

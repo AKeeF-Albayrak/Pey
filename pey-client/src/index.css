@@ -1,1 +1,23 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+/* The colours of the design. Each one becomes a set of classes: --color-panel gives bg-panel,
+   text-panel, border-panel. To change a colour on the whole site, change it here. */
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+
+  --color-page: #131529; /* Behind everything, and inside inputs. */
+  --color-panel: #23273a; /* Cards, tables, menus. */
+  --color-line: #393f54; /* Borders, and the hover colour of gray buttons. */
+
+  --color-accent: #75cced; /* Main buttons, links, prices. */
+  --color-accent-hover: #9adaf2;
+  --color-accent-soft: #2e4b62; /* Selected things: chips, the current step. */
+
+  --color-success: #66d17e;
+  --color-success-soft: #122d17;
+  --color-warning: #ff9447;
+  --color-warning-soft: #3b1a09;
+  --color-danger: #8f2f22;
+  --color-danger-soft: #45150d;
+}

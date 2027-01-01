@@ -31,3 +31,20 @@ export function formatRemaining(milliseconds: number) {
 
   return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':')
 }
+
+const timeAgoFormatter = new Intl.RelativeTimeFormat('tr-TR', { style: 'short' })
+
+// "Az önce", "11 dk. önce", "7 sa. önce"; older than a day: the date.
+export function formatTimeAgo(isoDate: string) {
+  const minutes = Math.floor((Date.now() - new Date(isoDate).getTime()) / 60_000)
+
+  if (minutes < 1) {
+    return 'Az önce'
+  }
+
+  if (minutes < 60) {
+    return timeAgoFormatter.format(-minutes, 'minute')
+  }
+
+  return minutes < 24 * 60 ? timeAgoFormatter.format(-Math.floor(minutes / 60), 'hour') : formatDateTime(isoDate)
+}

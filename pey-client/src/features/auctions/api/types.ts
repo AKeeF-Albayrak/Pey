@@ -27,10 +27,13 @@ export type AuctionListItem = {
   status: AuctionStatus
   startsAt: string // JSON has no date type either: ISO text in UTC.
   endsAt: string
+  imageUrl: string | null // The cover photo.
 }
 
-// Mirrors GetAuctionQueryResponse: the list item plus everything only the detail page needs.
-export type AuctionDetail = AuctionListItem & {
+// Mirrors GetAuctionQueryResponse: the list item plus everything only the detail page needs. It has
+// all photos instead of only the cover.
+export type AuctionDetail = Omit<AuctionListItem, 'imageUrl'> & {
+  images: { id: string; url: string }[]
   description: string
   categoryId: string
   sellerId: string

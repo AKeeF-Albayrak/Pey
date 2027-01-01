@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
 
-export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
+type AuthCardProps = { title: string; subtitle?: string; children: ReactNode }
+
+export function AuthCard({ title, subtitle, children }: AuthCardProps) {
   return (
-    <section className="mx-auto mt-8 max-w-md rounded-xl border border-slate-700 bg-slate-800 p-6 sm:p-8">
-      <h1 className="mb-6 text-2xl font-bold">{title}</h1>
-      {children}
+    <section className="mx-auto w-full max-w-md rounded-xl border border-line bg-panel p-6 sm:p-8">
+      <h1 className="text-2xl font-bold">{title}</h1>
+      {subtitle && <p className="mt-1 text-sm text-slate-400">{subtitle}</p>}
+      <div className="mt-6">{children}</div>
     </section>
   )
 }

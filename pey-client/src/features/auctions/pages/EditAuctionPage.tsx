@@ -1,66 +1,79 @@
-import { Link, useNavigate, useParams } from 'react-router'
-import { isNotFound } from '../../../shared/api/errors'
-import { LoadError } from '../../../shared/components/LoadError'
-import { Message } from '../../../shared/components/Message'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import type { ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { FormError } from '../../../shared/components/FormError'
+import { PrimaryButton } from '../../../shared/components/PrimaryButton'
+import { buttonStyles } from '../../../shared/lib/buttonStyles'
 import { toDateTimeInput } from '../../../shared/lib/dateInput'
-import { useAuthStore } from '../../../stores/authStore'
+import { showServerErrors } from '../../../shared/lib/showServerErrors'
 import type { AuctionDetail } from '../api/types'
 import { updateAuction } from '../api/updateAuction'
-import { useAuction } from '../api/useAuction'
 import { useCategories } from '../api/useCategories'
-import { canEdit } from '../auctionStatus'
-import { AuctionForm } from '../components/AuctionForm'
+import { PriceAndTimeFields, ProductFields } from '../components/AuctionFields'
+import { EditableAuction } from '../components/EditableAuction'
+import { createAuctionSchema } from '../schemas'
 import type { CreateAuctionInput, CreateAuctionValues } from '../schemas'
 
 export function EditAuctionPage() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const userId = useAuthStore((state) => state.session?.userId)
-  const { isPending: isLoadingCategories } = useCategories()
-  const { data: auction, error, isFetching, isFetchedAfterMount, refetch } = useAuction(id!)
+  return <EditableAuction>{(auction) => <EditForm auction={auction} />}</EditableAuction>
+}
 
-  // Other pages may show the cached auction while the new one loads, but a form can't: it reads its
-  // values once, and saving would then write the old values back. It needs the categories as well: a
-  // <select> can't select an option that isn't there yet.
-  if (!isFetchedAfterMount || isLoadingCategories) {
+// No steps here, unlike on the "create" page: someone who edits wants to change one thing and save.
+function EditForm({ auction }: { auction: AuctionDetail }) {
+  const navigate = useNavigate()
+  const { isPending: isLoadingCategories } = useCategories()
+  const form = useForm<CreateAuctionInput, unknown, CreateAuctionValues>({
+    resolver: zodResolver(createAuctionSchema),
+    // Read only once, when the form appears. Later changes don't overwrite what is being typed.
+    defaultValues: toFormValues(auction),
+  })
+
+  // The form also needs the categories before it appears: a <select> can't select an option that
+  // isn't there yet.
+  if (isLoadingCategories) {
     return <p className="text-slate-400">Yükleniyor...</p>
   }
 
-  // Someone else's auction gives the same message as a missing one, like in the API.
-  if (isNotFound(error) || (auction && auction.sellerId !== userId)) {
-    return (
-      <Message text="Bu ilan bulunamadı.">
-        <Link to="/me/auctions" className="text-cyan-400 hover:underline">
-          İlanlarıma dön
-        </Link>
-      </Message>
-    )
-  }
-
-  if (!auction) {
-    return <LoadError text="İlan yüklenemedi." isRetrying={isFetching} onRetry={() => refetch()} />
-  }
-
-  if (!canEdit(auction.status)) {
-    return (
-      <Message text="Başlamış veya bitmiş bir ilan düzenlenemez.">
-        <Link to={`/auctions/${auction.id}`} className="text-cyan-400 hover:underline">
-          İlana dön
-        </Link>
-      </Message>
-    )
-  }
-
   async function save(values: CreateAuctionValues) {
-    await updateAuction(id!, values)
-    await navigate(`/auctions/${id}`, { replace: true })
+    try {
+      await updateAuction(auction.id, values)
+      await navigate(`/auctions/${auction.id}`, { replace: true })
+    } catch (error) {
+      showServerErrors(error, form)
+    }
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-2xl font-bold">İlanı düzenle</h1>
-      <AuctionForm defaultValues={toFormValues(auction)} submitLabel="Kaydet" onSave={save} />
-    </div>
+    <form noValidate onSubmit={form.handleSubmit(save)} className="mx-auto max-w-3xl space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">İlanı düzenle</h1>
+        <Link to={`/auctions/${auction.id}/images`} className={buttonStyles.secondary}>
+          Fotoğraflar
+        </Link>
+      </div>
+
+      <Section title="Ürün bilgileri">
+        <ProductFields form={form} />
+      </Section>
+      <Section title="Fiyat ve zaman">
+        <PriceAndTimeFields form={form} />
+      </Section>
+
+      <FormError message={form.formState.errors.root?.message} />
+      <PrimaryButton type="submit" isBusy={form.formState.isSubmitting}>
+        Kaydet
+      </PrimaryButton>
+    </form>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-panel p-6">
+      <h2 className="mb-4 border-b border-line pb-3 text-lg font-semibold">{title}</h2>
+      {children}
+    </section>
   )
 }
 
